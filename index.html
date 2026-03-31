@@ -1,0 +1,1041 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Dark Paltalk - Social Platform</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        :root {
+            --bg-primary: #121212;
+            --bg-secondary: #1e1e1e;
+            --bg-tertiary: #2d2d2d;
+            --text-primary: #ffffff;
+            --text-secondary: #b3b3b3;
+            --border-color: #333;
+            --accent-color: #0095f6;
+            --hover-color: #2c2c2c;
+            --story-border: linear-gradient(45deg, #f09433, #d62976, #962fbf);
+            --input-bg: #2c2c2c;
+        }
+
+        [data-theme="light"] {
+            --bg-primary: #ffffff;
+            --bg-secondary: #fafafa;
+            --bg-tertiary: #f0f0f0;
+            --text-primary: #262626;
+            --text-secondary: #8e8e8e;
+            --border-color: #dbdbdb;
+            --accent-color: #0095f6;
+            --hover-color: #efefef;
+            --input-bg: #fafafa;
+        }
+
+        body {
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            transition: all 0.3s ease;
+        }
+
+        /* Auth Pages */
+        .auth-container {
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .auth-card {
+            background: var(--bg-secondary);
+            border-radius: 20px;
+            padding: 40px;
+            width: 100%;
+            max-width: 400px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.2);
+            border: 1px solid var(--border-color);
+        }
+
+        .auth-card h1 {
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 28px;
+            color: var(--accent-color);
+        }
+
+        .social-login {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .social-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            padding: 12px;
+            border-radius: 10px;
+            border: 1px solid var(--border-color);
+            background: var(--bg-tertiary);
+            color: var(--text-primary);
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .social-btn:hover {
+            transform: translateY(-2px);
+            opacity: 0.9;
+        }
+
+        .social-btn i {
+            font-size: 20px;
+        }
+
+        .social-btn.facebook { background: #1877f2; color: white; border: none; }
+        .social-btn.instagram { background: linear-gradient(45deg, #f09433, #d62976); color: white; border: none; }
+        .social-btn.google { background: #ea4335; color: white; border: none; }
+        .social-btn.tiktok { background: #010101; color: white; border: none; }
+
+        .divider {
+            text-align: center;
+            margin: 20px 0;
+            position: relative;
+        }
+
+        .divider::before,
+        .divider::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            width: 45%;
+            height: 1px;
+            background: var(--border-color);
+        }
+
+        .divider::before { left: 0; }
+        .divider::after { right: 0; }
+
+        .divider span {
+            background: var(--bg-secondary);
+            padding: 0 10px;
+            font-size: 14px;
+            color: var(--text-secondary);
+        }
+
+        .input-group {
+            margin-bottom: 15px;
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 12px;
+            border-radius: 10px;
+            border: 1px solid var(--border-color);
+            background: var(--input-bg);
+            color: var(--text-primary);
+            font-size: 16px;
+        }
+
+        .auth-btn {
+            width: 100%;
+            padding: 12px;
+            border-radius: 10px;
+            border: none;
+            background: var(--accent-color);
+            color: white;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 15px;
+        }
+
+        /* Main App Layout */
+        .app-container {
+            display: none;
+            min-height: 100vh;
+            padding-bottom: 70px;
+        }
+
+        /* Header */
+        .header {
+            background: var(--bg-secondary);
+            padding: 15px 20px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .header h2 {
+            font-size: 24px;
+            color: var(--accent-color);
+        }
+
+        /* Stories */
+        .stories-container {
+            padding: 15px;
+            overflow-x: auto;
+            white-space: nowrap;
+            display: flex;
+            gap: 15px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .story-item {
+            display: inline-flex;
+            flex-direction: column;
+            align-items: center;
+            cursor: pointer;
+        }
+
+        .story-circle {
+            width: 70px;
+            height: 70px;
+            border-radius: 50%;
+            background: var(--story-border);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 8px;
+        }
+
+        .story-circle img {
+            width: 66px;
+            height: 66px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px solid var(--bg-secondary);
+        }
+
+        .add-story {
+            background: var(--accent-color);
+            border: none;
+        }
+
+        /* Posts */
+        .posts-container {
+            padding: 20px;
+        }
+
+        .post-card {
+            background: var(--bg-secondary);
+            border-radius: 15px;
+            margin-bottom: 20px;
+            border: 1px solid var(--border-color);
+            overflow: hidden;
+        }
+
+        .post-header {
+            padding: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .post-user {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .post-user img {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+
+        .post-username {
+            font-weight: bold;
+        }
+
+        .post-image {
+            width: 100%;
+            max-height: 500px;
+            object-fit: cover;
+        }
+
+        .post-actions {
+            padding: 12px 15px;
+            display: flex;
+            gap: 20px;
+        }
+
+        .post-actions i {
+            font-size: 24px;
+            cursor: pointer;
+        }
+
+        .post-likes {
+            padding: 0 15px;
+            font-weight: bold;
+            margin-bottom: 8px;
+        }
+
+        .post-caption {
+            padding: 0 15px 15px;
+        }
+
+        /* Bottom Navigation */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: var(--bg-secondary);
+            display: flex;
+            justify-content: space-around;
+            padding: 12px 0;
+            border-top: 1px solid var(--border-color);
+            z-index: 100;
+        }
+
+        .nav-item {
+            text-align: center;
+            cursor: pointer;
+            padding: 8px;
+            border-radius: 10px;
+            transition: all 0.2s;
+        }
+
+        .nav-item i {
+            font-size: 24px;
+            color: var(--text-primary);
+        }
+
+        .nav-item.active i {
+            color: var(--accent-color);
+        }
+
+        /* Modals */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.8);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-content {
+            background: var(--bg-secondary);
+            border-radius: 20px;
+            width: 90%;
+            max-width: 500px;
+            max-height: 80vh;
+            overflow-y: auto;
+            padding: 20px;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        /* Settings */
+        .settings-item {
+            padding: 15px;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .switch {
+            position: relative;
+            display: inline-block;
+            width: 50px;
+            height: 24px;
+        }
+
+        .switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #ccc;
+            transition: 0.4s;
+            border-radius: 34px;
+        }
+
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 16px;
+            width: 16px;
+            left: 4px;
+            bottom: 4px;
+            background-color: white;
+            transition: 0.4s;
+            border-radius: 50%;
+        }
+
+        input:checked + .slider {
+            background-color: var(--accent-color);
+        }
+
+        input:checked + .slider:before {
+            transform: translateX(26px);
+        }
+
+        /* Chat */
+        .chat-messages {
+            max-height: 400px;
+            overflow-y: auto;
+            padding: 10px;
+        }
+
+        .message {
+            margin-bottom: 15px;
+            padding: 10px;
+            border-radius: 15px;
+            max-width: 80%;
+        }
+
+        .message.sent {
+            background: var(--accent-color);
+            margin-left: auto;
+        }
+
+        .message.received {
+            background: var(--bg-tertiary);
+        }
+
+        .chat-input {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .chat-input input {
+            flex: 1;
+            padding: 10px;
+            border-radius: 20px;
+            border: 1px solid var(--border-color);
+            background: var(--input-bg);
+            color: var(--text-primary);
+        }
+
+        /* Profile */
+        .profile-header {
+            text-align: center;
+            padding: 30px;
+        }
+
+        .profile-avatar {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            margin-bottom: 15px;
+            object-fit: cover;
+        }
+
+        .report-btn {
+            background: #dc3545;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+
+        @media (max-width: 768px) {
+            .auth-card {
+                margin: 20px;
+                padding: 30px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<!-- Auth Section -->
+<div id="authSection" class="auth-container">
+    <div class="auth-card">
+        <h1>Dark Paltalk</h1>
+        <div class="social-login">
+            <button class="social-btn facebook" onclick="socialLogin('facebook')">
+                <i class="fab fa-facebook"></i> Sign up with Facebook
+            </button>
+            <button class="social-btn instagram" onclick="socialLogin('instagram')">
+                <i class="fab fa-instagram"></i> Sign up with Instagram
+            </button>
+            <button class="social-btn google" onclick="socialLogin('google')">
+                <i class="fab fa-google"></i> Sign up with Google
+            </button>
+            <button class="social-btn tiktok" onclick="socialLogin('tiktok')">
+                <i class="fab fa-tiktok"></i> Sign up with TikTok
+            </button>
+        </div>
+        <div class="divider">
+            <span>OR</span>
+        </div>
+        <div class="input-group">
+            <input type="text" id="phoneEmail" placeholder="Phone number or Email">
+        </div>
+        <div class="input-group">
+            <input type="password" id="password" placeholder="Password">
+        </div>
+        <button class="auth-btn" onclick="register()">Create Account</button>
+        <p style="text-align: center; margin-top: 20px; color: var(--text-secondary);">By creating an account, you agree to our terms</p>
+    </div>
+</div>
+
+<!-- Main App -->
+<div id="appContainer" class="app-container">
+    <div class="header">
+        <h2>Dark Paltalk</h2>
+        <i class="fas fa-plus" style="font-size: 24px; cursor: pointer;" onclick="openCreatePost()"></i>
+    </div>
+
+    <!-- Stories -->
+    <div class="stories-container" id="storiesContainer">
+        <div class="story-item" onclick="addStory()">
+            <div class="story-circle add-story">
+                <i class="fas fa-plus" style="font-size: 30px; color: white;"></i>
+            </div>
+            <span>Add Story</span>
+        </div>
+    </div>
+
+    <!-- Posts -->
+    <div class="posts-container" id="postsContainer"></div>
+
+    <!-- Bottom Navigation -->
+    <div class="bottom-nav">
+        <div class="nav-item active" data-page="home" onclick="showPage('home')">
+            <i class="fas fa-home"></i>
+        </div>
+        <div class="nav-item" data-page="search" onclick="showPage('search')">
+            <i class="fas fa-search"></i>
+        </div>
+        <div class="nav-item" data-page="inbox" onclick="showPage('inbox')">
+            <i class="fas fa-envelope"></i>
+        </div>
+        <div class="nav-item" data-page="notifications" onclick="showPage('notifications')">
+            <i class="fas fa-bell"></i>
+        </div>
+        <div class="nav-item" data-page="profile" onclick="showPage('profile')">
+            <i class="fas fa-user"></i>
+        </div>
+    </div>
+
+    <!-- Pages -->
+    <div id="homePage" class="page-content"></div>
+    <div id="searchPage" class="page-content" style="display: none;">
+        <div style="padding: 20px;">
+            <input type="text" id="searchInput" placeholder="Search for users..." style="width: 100%; padding: 12px; border-radius: 10px; border: 1px solid var(--border-color); background: var(--input-bg); color: var(--text-primary);">
+            <div id="searchResults" style="margin-top: 20px;"></div>
+        </div>
+    </div>
+    <div id="inboxPage" class="page-content" style="display: none;">
+        <div style="padding: 20px;">
+            <h3>Chats</h3>
+            <div id="chatsList"></div>
+        </div>
+    </div>
+    <div id="notificationsPage" class="page-content" style="display: none;">
+        <div style="padding: 20px;">
+            <h3>Notifications</h3>
+            <div id="notificationsList"></div>
+        </div>
+    </div>
+    <div id="profilePage" class="page-content" style="display: none;">
+        <div class="profile-header">
+            <img id="profileAvatar" class="profile-avatar" src="https://via.placeholder.com/100" alt="avatar">
+            <h3 id="profileUsername">User</h3>
+            <button class="report-btn" onclick="openSettings()">Settings</button>
+            <button class="report-btn" style="background: #dc3545; margin-top: 10px;" onclick="logout()">Logout</button>
+        </div>
+    </div>
+</div>
+
+<!-- Create Post Modal -->
+<div id="createPostModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3>Create New Post</h3>
+            <i class="fas fa-times" style="cursor: pointer;" onclick="closeCreatePost()"></i>
+        </div>
+        <textarea id="postCaption" placeholder="Write your caption..." rows="3" style="width: 100%; padding: 10px; border-radius: 10px; border: 1px solid var(--border-color); background: var(--input-bg); color: var(--text-primary);"></textarea>
+        <button class="auth-btn" style="margin-top: 15px;" onclick="createPost()">Share</button>
+    </div>
+</div>
+
+<!-- Chat Modal -->
+<div id="chatModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3 id="chatUsername">Chat with</h3>
+            <i class="fas fa-times" style="cursor: pointer;" onclick="closeChat()"></i>
+        </div>
+        <div id="chatMessages" class="chat-messages"></div>
+        <div class="chat-input">
+            <input type="text" id="chatInput" placeholder="Type a message...">
+            <button onclick="sendMessage()" style="padding: 10px 20px; background: var(--accent-color); border: none; border-radius: 10px; color: white;">Send</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Data
+    let currentUser = null;
+    let users = [];
+    let posts = [];
+    let stories = [];
+    let messages = [];
+    let notifications = [];
+    let currentChatUser = null;
+
+    // Load from localStorage
+    function loadData() {
+        const storedUsers = localStorage.getItem('darkpaltalk_users');
+        const storedPosts = localStorage.getItem('darkpaltalk_posts');
+        const storedStories = localStorage.getItem('darkpaltalk_stories');
+        
+        if(storedUsers) users = JSON.parse(storedUsers);
+        if(storedPosts) posts = JSON.parse(storedPosts);
+        if(storedStories) stories = JSON.parse(storedStories);
+        
+        if(users.length === 0) {
+            users.push({
+                id: 1,
+                username: 'DemoUser',
+                avatar: 'https://randomuser.me/api/portraits/men/1.jpg',
+                email: 'demo@example.com',
+                password: '123',
+                platform: 'email'
+            });
+            saveUsers();
+        }
+    }
+
+    function saveUsers() { localStorage.setItem('darkpaltalk_users', JSON.stringify(users)); }
+    function savePosts() { localStorage.setItem('darkpaltalk_posts', JSON.stringify(posts)); }
+    function saveStories() { localStorage.setItem('darkpaltalk_stories', JSON.stringify(stories)); }
+
+    // Auth Functions
+    function socialLogin(platform) {
+        const newUser = {
+            id: Date.now(),
+            username: `${platform}_user_${Math.floor(Math.random()*1000)}`,
+            avatar: `https://randomuser.me/api/portraits/${Math.random() > 0.5 ? 'men' : 'women'}/${Math.floor(Math.random()*100)}.jpg`,
+            email: `${platform}@example.com`,
+            platform: platform
+        };
+        users.push(newUser);
+        saveUsers();
+        currentUser = newUser;
+        showMainApp();
+        updateUI();
+    }
+
+    function register() {
+        const phoneEmail = document.getElementById('phoneEmail').value;
+        const password = document.getElementById('password').value;
+        
+        if(!phoneEmail || !password) {
+            alert('Please fill in all fields');
+            return;
+        }
+        
+        const newUser = {
+            id: Date.now(),
+            username: phoneEmail.split('@')[0],
+            avatar: 'https://randomuser.me/api/portraits/men/1.jpg',
+            email: phoneEmail.includes('@') ? phoneEmail : `${phoneEmail}@example.com`,
+            password: password,
+            platform: 'email'
+        };
+        users.push(newUser);
+        saveUsers();
+        currentUser = newUser;
+        showMainApp();
+        updateUI();
+    }
+
+    function showMainApp() {
+        document.getElementById('authSection').style.display = 'none';
+        document.getElementById('appContainer').style.display = 'block';
+        showPage('home');
+        updateUI();
+    }
+
+    function logout() {
+        currentUser = null;
+        document.getElementById('authSection').style.display = 'flex';
+        document.getElementById('appContainer').style.display = 'none';
+    }
+
+    // UI Updates
+    function updateUI() {
+        updateStories();
+        updatePosts();
+        updateProfile();
+        updateSearch();
+        updateInbox();
+        updateNotifications();
+    }
+
+    function updateStories() {
+        const container = document.getElementById('storiesContainer');
+        container.innerHTML = `
+            <div class="story-item" onclick="addStory()">
+                <div class="story-circle add-story">
+                    <i class="fas fa-plus" style="font-size: 30px; color: white;"></i>
+                </div>
+                <span>Add Story</span>
+            </div>
+        `;
+        
+        stories.forEach(story => {
+            const storyElement = document.createElement('div');
+            storyElement.className = 'story-item';
+            storyElement.onclick = () => viewStory(story);
+            storyElement.innerHTML = `
+                <div class="story-circle">
+                    <img src="${story.user.avatar}" alt="story">
+                </div>
+                <span>${story.user.username}</span>
+            `;
+            container.appendChild(storyElement);
+        });
+    }
+
+    function addStory() {
+        const newStory = {
+            id: Date.now(),
+            user: currentUser,
+            timestamp: new Date()
+        };
+        stories.push(newStory);
+        saveStories();
+        updateStories();
+        addNotification('New story added');
+    }
+
+    function updatePosts() {
+        const container = document.getElementById('postsContainer');
+        container.innerHTML = '';
+        
+        posts.slice().reverse().forEach(post => {
+            const postElement = document.createElement('div');
+            postElement.className = 'post-card';
+            postElement.innerHTML = `
+                <div class="post-header">
+                    <div class="post-user">
+                        <img src="${post.user.avatar}" alt="avatar">
+                        <span class="post-username">${post.user.username}</span>
+                    </div>
+                    <i class="fas fa-ellipsis-h" style="cursor: pointer;" onclick="reportUser(${post.user.id})"></i>
+                </div>
+                <div class="post-image" style="background: var(--bg-tertiary); min-height: 300px; display: flex; align-items: center; justify-content: center;">
+                    <i class="fas fa-image" style="font-size: 48px; color: var(--text-secondary);"></i>
+                </div>
+                <div class="post-actions">
+                    <i class="far fa-heart" onclick="likePost(${post.id}, this)"></i>
+                    <i class="far fa-comment" onclick="openChatWithUser(${post.user.id})"></i>
+                    <i class="far fa-paper-plane"></i>
+                </div>
+                <div class="post-likes">${post.likes || 0} likes</div>
+                <div class="post-caption"><strong>${post.user.username}</strong> ${post.caption}</div>
+            `;
+            container.appendChild(postElement);
+        });
+    }
+
+    function createPost() {
+        const caption = document.getElementById('postCaption').value;
+        if(!caption) return;
+        
+        const newPost = {
+            id: Date.now(),
+            user: currentUser,
+            caption: caption,
+            likes: 0,
+            timestamp: new Date()
+        };
+        posts.push(newPost);
+        savePosts();
+        updatePosts();
+        closeCreatePost();
+        addNotification('Your post has been published');
+    }
+
+    function likePost(postId, element) {
+        const post = posts.find(p => p.id === postId);
+        if(post) {
+            post.likes = (post.likes || 0) + 1;
+            savePosts();
+            updatePosts();
+        }
+    }
+
+    function reportUser(userId) {
+        addNotification(`User has been reported`);
+        alert('Report submitted');
+    }
+
+    function openChatWithUser(userId) {
+        const user = users.find(u => u.id === userId);
+        if(user) {
+            currentChatUser = user;
+            document.getElementById('chatUsername').innerText = `Chat with ${user.username}`;
+            updateChatMessages();
+            document.getElementById('chatModal').style.display = 'flex';
+        }
+    }
+
+    function updateChatMessages() {
+        const container = document.getElementById('chatMessages');
+        const chatId = [currentUser.id, currentChatUser.id].sort().join('-');
+        const chatMsgs = messages.filter(m => m.chatId === chatId);
+        
+        container.innerHTML = '';
+        chatMsgs.forEach(msg => {
+            const msgDiv = document.createElement('div');
+            msgDiv.className = `message ${msg.senderId === currentUser.id ? 'sent' : 'received'}`;
+            msgDiv.innerHTML = msg.text;
+            container.appendChild(msgDiv);
+        });
+        container.scrollTop = container.scrollHeight;
+    }
+
+    function sendMessage() {
+        const input = document.getElementById('chatInput');
+        const text = input.value;
+        if(!text) return;
+        
+        const chatId = [currentUser.id, currentChatUser.id].sort().join('-');
+        messages.push({
+            id: Date.now(),
+            chatId: chatId,
+            senderId: currentUser.id,
+            receiverId: currentChatUser.id,
+            text: text,
+            timestamp: new Date()
+        });
+        input.value = '';
+        updateChatMessages();
+        addNotification(`Message sent to ${currentChatUser.username}`);
+    }
+
+    function closeChat() {
+        document.getElementById('chatModal').style.display = 'none';
+        currentChatUser = null;
+    }
+
+    function addNotification(text) {
+        notifications.unshift({
+            id: Date.now(),
+            text: text,
+            timestamp: new Date()
+        });
+        updateNotifications();
+    }
+
+    function updateNotifications() {
+        const container = document.getElementById('notificationsList');
+        if(container) {
+            container.innerHTML = notifications.map(n => `
+                <div style="padding: 12px; border-bottom: 1px solid var(--border-color);">
+                    ${n.text}
+                </div>
+            `).join('');
+        }
+    }
+
+    function updateInbox() {
+        const container = document.getElementById('chatsList');
+        if(container) {
+            const usersWithChats = new Set();
+            messages.forEach(m => {
+                if(m.senderId === currentUser.id) usersWithChats.add(m.receiverId);
+                if(m.receiverId === currentUser.id) usersWithChats.add(m.senderId);
+            });
+            
+            const chatUsers = users.filter(u => usersWithChats.has(u.id));
+            container.innerHTML = chatUsers.map(u => `
+                <div style="padding: 15px; border-bottom: 1px solid var(--border-color); cursor: pointer;" onclick="openChatWithUser(${u.id})">
+                    <div style="display: flex; align-items: center; gap: 12px;">
+                        <img src="${u.avatar}" style="width: 50px; height: 50px; border-radius: 50%;">
+                        <div>
+                            <strong>${u.username}</strong>
+                            <div style="font-size: 12px; color: var(--text-secondary);">Start chat</div>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+    }
+
+    function updateSearch() {
+        const input = document.getElementById('searchInput');
+        if(input) {
+            input.oninput = () => {
+                const results = users.filter(u => u.id !== currentUser.id && u.username.toLowerCase().includes(input.value.toLowerCase()));
+                const container = document.getElementById('searchResults');
+                container.innerHTML = results.map(u => `
+                    <div style="padding: 15px; border-bottom: 1px solid var(--border-color); display: flex; justify-content: space-between; align-items: center;">
+                        <div style="display: flex; align-items: center; gap: 12px;">
+                            <img src="${u.avatar}" style="width: 40px; height: 40px; border-radius: 50%;">
+                            <span>${u.username}</span>
+                        </div>
+                        <button onclick="openChatWithUser(${u.id})" style="padding: 8px 16px; background: var(--accent-color); border: none; border-radius: 8px; color: white;">Chat</button>
+                    </div>
+                `).join('');
+            };
+        }
+    }
+
+    function updateProfile() {
+        if(currentUser) {
+            document.getElementById('profileUsername').innerText = currentUser.username;
+            document.getElementById('profileAvatar').src = currentUser.avatar;
+        }
+    }
+
+    function openSettings() {
+        const settingsModal = document.createElement('div');
+        settingsModal.className = 'modal';
+        settingsModal.style.display = 'flex';
+        settingsModal.innerHTML = `
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3>Settings</h3>
+                    <i class="fas fa-times" style="cursor: pointer;" onclick="this.closest('.modal').remove()"></i>
+                </div>
+                <div class="settings-item">
+                    <span>Dark Mode</span>
+                    <label class="switch">
+                        <input type="checkbox" id="themeToggle" onchange="toggleTheme()">
+                        <span class="slider"></span>
+                    </label>
+                </div>
+                <div class="settings-item">
+                    <span>Notifications</span>
+                    <label class="switch">
+                        <input type="checkbox" checked>
+                        <span class="slider"></span>
+                    </label>
+                </div>
+            </div>
+        `;
+        document.body.appendChild(settingsModal);
+        
+        const currentTheme = document.documentElement.getAttribute('data-theme');
+        document.getElementById('themeToggle').checked = currentTheme !== 'light';
+    }
+
+    function toggleTheme() {
+        const currentTheme = document.documentElement.getAttribute('data-theme');
+        if(currentTheme === 'light') {
+            document.documentElement.removeAttribute('data-theme');
+        } else {
+            document.documentElement.setAttribute('data-theme', 'light');
+        }
+    }
+
+    function showPage(page) {
+        const pages = ['home', 'search', 'inbox', 'notifications', 'profile'];
+        pages.forEach(p => {
+            const el = document.getElementById(`${p}Page`);
+            if(el) el.style.display = 'none';
+        });
+        
+        document.getElementById(`${page}Page`).style.display = 'block';
+        
+        if(page === 'home') {
+            updatePosts();
+            updateStories();
+        } else if(page === 'search') {
+            updateSearch();
+        } else if(page === 'inbox') {
+            updateInbox();
+        } else if(page === 'notifications') {
+            updateNotifications();
+        } else if(page === 'profile') {
+            updateProfile();
+        }
+        
+        document.querySelectorAll('.nav-item').forEach(item => item.classList.remove('active'));
+        document.querySelector(`[data-page="${page}"]`).classList.add('active');
+    }
+
+    function openCreatePost() {
+        document.getElementById('createPostModal').style.display = 'flex';
+    }
+
+    function closeCreatePost() {
+        document.getElementById('createPostModal').style.display = 'none';
+    }
+
+    function viewStory(story) {
+        alert(`${story.user.username}'s story`);
+        addNotification('Story viewed');
+    }
+
+    // Initialize
+    loadData();
+    
+    // Check if user logged in
+    if(localStorage.getItem('darkpaltalk_currentUser')) {
+        try {
+            currentUser = JSON.parse(localStorage.getItem('darkpaltalk_currentUser'));
+            showMainApp();
+        } catch(e) {}
+    }
+    
+    function saveCurrentUser() {
+        if(currentUser) localStorage.setItem('darkpaltalk_currentUser', JSON.stringify(currentUser));
+    }
+    
+    // Override save functions to save current user
+    const originalSaveUsers = saveUsers;
+    window.saveUsers = function() {
+        originalSaveUsers();
+        saveCurrentUser();
+    };
+    saveUsers();
+    
+    // Add sample posts
+    if(posts.length === 0 && users.length > 0) {
+        posts.push({
+            id: 1,
+            user: users[0],
+            caption: "Welcome to Dark Paltalk! Now you can create posts, chat, and add stories 🔥",
+            likes: 15,
+            timestamp: new Date()
+        });
+        savePosts();
+    }
+</script>
+</body>
+</html>
